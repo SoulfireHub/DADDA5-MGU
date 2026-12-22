@@ -22,6 +22,7 @@ jobs:
           mkdir -p candidate/apps candidate/kit
           cp -R apps/dadda5 candidate/apps/
           cp -R upstream/kit/{runtime,platform,localization} candidate/kit/
+          rm -f candidate/kit/localization/diagnostic-*
           mkdir -p candidate/kit/tools
           cp upstream/kit/tools/{build.py,pack_data.py,localize.py,locale-revisions.json,make_icon.js} candidate/kit/tools/
           cp -R upstream/kit/tools/oapgen candidate/kit/tools/
@@ -40,6 +41,15 @@ jobs:
           test -f dist/dadda5/source/javascript/garage-batch.js
           test -f dist/dadda5/source/javascript/NOTICE
           test ! -f dist/dadda5/source/node_modules/oap-sdk/index.js
+      - name: Render actual dashboard drawing code with mock inputs
+        run: node tests/render-preview.js candidate/dist/dadda5 rendered-preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dadda5-rendered-simulated-frames
+          path: rendered-preview/
+          if-no-files-found: error
+      - name: Verify structural packaging using an isolated nonfunctional SDK stub
+        run: python3 tests/package-smoke.py candidate
       - uses: actions/upload-artifact@v4
         with:
           name: dadda5-offline-preview-NOT-INSTALLABLE

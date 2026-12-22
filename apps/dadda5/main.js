@@ -33,12 +33,12 @@ mgu.run({async start(ctx) {
     });
     const engine=[['torque','Torque',v=>(v*0.5-1023.5)*0.737562,'lb-ft','showTorque'],['fuel','Fuel',v=>v/3.785411784,'gal','showFuel'],['range','Range',v=>v/1.609344,'mi','showRange'],['outside','Outside',v=>(v*0.5-40)*1.8+32,'F','showOutside']];
     const engineVisible=engine.filter(a=>recent(a[0])!==null&&ctx.settings.get(a[4]));
-    engineVisible.forEach((a,i)=>cv.text(a[1]+' '+Math.round(a[2](recent(a[0]))*10)/10+' '+a[3],40+i*390,380,22,t.text));
+    engineVisible.forEach((a,i)=>cv.text(a[1]+' '+Math.round(a[2](recent(a[0]))*10)/10+' '+a[3],40+i*390,398,22,t.text));
     let tyreVisible=false;
     if(ctx.settings.get('showTyres')) corners.forEach((c,i)=>{
       const p=recent('p'+c),target=recent('target'+c),f=recent('temp'+c);
       const parts=[];if(p!==null)parts.push(p.toFixed(1)+' psi');if(target!==null)parts.push('Target '+target.toFixed(1));if(f!==null)parts.push(Math.round(f)+' F');
-      if(parts.length){tyreVisible=true;cv.text(c.slice(0,2)+'  '+parts.join(' / '),40+i*390,425,20,t.text);}
+      if(parts.length){tyreVisible=true;cv.text(c.slice(0,2)+'  '+parts.join(' / '),40+i*390,448,20,t.text);}
     });
     if(!(rpm!==null&&ctx.settings.get('showRpm'))&&!tiles.length&&!engineVisible.length&&!tyreVisible)cv.text('Waiting for current vehicle data',800,250,36,t.text,{align:'center'});
     return ctx.ui.image('MAIN_GFX',cv);

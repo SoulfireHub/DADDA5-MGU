@@ -2,7 +2,7 @@
   "id": "dadda5",
   "title": "DADDA 5",
   "description": "Read-only live vehicle dashboard",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "vendor": "custom",
   "loggingId": "D5A1",
   "iconGlyph": "rpm",
