@@ -2,7 +2,7 @@
   "id": "dadda5",
   "title": "DADDA 5",
   "description": "Read-only live vehicle dashboard",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "vendor": "custom",
   "loggingId": "D5A1",
   "iconGlyph": "rpm",
@@ -28,6 +28,14 @@
       "statusTyrePressure": "rs",
       "statusTargetTyrePressure": "rs",
       "statusTyreTemperature": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "Torque unavailable",
+      "statusActualValueTorque2": "rs"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "Outside temperature unavailable",
+      "ExteriorTemperature": "rs"
     }
   },
   "screens": [
@@ -83,6 +91,30 @@
     {
       "key": "showTyres",
       "label": "Tire monitoring",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showTorque",
+      "label": "Engine torque",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showFuel",
+      "label": "Fuel level",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showRange",
+      "label": "Fuel range",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showOutside",
+      "label": "Outside temperature",
       "type": "bool",
       "default": true
     }
