@@ -16,13 +16,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/dashboard.test.js && node tests/obd.test.js && node tests/garage.test.js && node tests/faults.test.js
+      - run: node tests/dashboard.test.js && node tests/obd.test.js && node tests/garage.test.js && node tests/faults.test.js && node tests/qualification.test.js
       - name: Prepare SDK-free ID7 source candidate
         run: |
           mkdir -p candidate/apps candidate/kit
           cp -R apps/dadda5 candidate/apps/
           cp -R upstream/kit/{runtime,platform,localization} candidate/kit/
           rm -f candidate/kit/localization/diagnostic-*
+          python3 qualification/augment-signals.py candidate/kit/runtime/signals.js
+          node tests/availability-patch.test.js candidate/kit/runtime/signals.js
+          node tests/upstream-qualification.test.js candidate/kit/runtime
           mkdir -p candidate/kit/tools
           cp upstream/kit/tools/{build.py,pack_data.py,localize.py,locale-revisions.json,make_icon.js} candidate/kit/tools/
           cp -R upstream/kit/tools/oapgen candidate/kit/tools/
@@ -45,10 +48,24 @@ jobs:
           test -f dist/dadda5/source/javascript/fault-screen.js
           test -f dist/dadda5/source/javascript/NOTICE
           test ! -f dist/dadda5/source/node_modules/oap-sdk/index.js
-      - name: Render actual dashboard drawing code with mock inputs
+      - name: Select documented head-unit Node version
+        uses: actions/setup-node@v4
+        with:
+          node-version: '8.16.2'
+      - name: Verify staged JavaScript on Node 8.16.2
+        run: |
+          test "$(node --version)" = v8.16.2
+          find candidate/dist/dadda5/source/javascript -name '*.js' -print0 | xargs -0 -n1 node --check
+          node tests/availability-patch.test.js candidate/kit/runtime/signals.js
+      - name: Render actual dashboard drawing code with mock inputs on Node 8.16.2
         run: |
           node tests/render-preview.js candidate/dist/dadda5 rendered-preview
           node tests/render-fault-preview.js candidate/dist/dadda5 rendered-preview
+      - name: Independently decode rendered QR pixels
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y libzbar0 python3-pil
+          /usr/bin/python3 tests/verify-qr.py rendered-preview
       - uses: actions/upload-artifact@v4
         with:
           name: dadda5-rendered-simulated-frames
@@ -62,7 +79,15 @@ jobs:
           path: candidate/dist/dadda5/
           if-no-files-found: error
       - name: Remove generated preview from source candidate
-        run: rm -rf candidate/dist candidate/kit/tools/__pycache__
+        run: |
+          rm -rf candidate/dist
+          find candidate -type d -name __pycache__ -prune -exec rm -rf {} +
+          python3 qualification/check-candidate.py candidate qualification-output/candidate-integrity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dadda5-qualification-evidence
+          path: qualification-output/candidate-integrity.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: dadda5-source-candidate-NOT-INSTALLABLE

@@ -19,7 +19,11 @@
         "kit/localization",
         "kit/tools",
         "LICENSE"
-      ]
-    }
+      ],
+      "network": false
+    },
+    "needs": [
+      "renderer"
+    ]
   }
 }

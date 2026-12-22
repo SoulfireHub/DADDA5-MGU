@@ -15,4 +15,5 @@ jobs:
       - run: node tests/obd.test.js
       - run: node tests/garage.test.js
       - run: node tests/faults.test.js
+      - run: node tests/qualification.test.js
       - run: node -e "const a=require('./apps/dadda5/app.json'); if(Object.keys(a.signals).some(i=>/tasu|diagnostic/i.test(i))) throw Error('Live diagnostic permission must remain disabled'); for(const fields of Object.values(a.signals)) for(const [key,f] of Object.entries(fields)) if(key!=='_optional' && !/^[rs]+$/.test(f)) throw Error('Non-read-only permission');"

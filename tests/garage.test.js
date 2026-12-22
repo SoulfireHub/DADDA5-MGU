@@ -4,9 +4,9 @@ const {live}=require('../apps/dadda5/telemetry');
 const {prepareOdometerBatch,createSession}=require('../apps/dadda5/garage-batch');
 const {wireGarage}=require('../apps/dadda5/garage-screen');
 const VI='de.bmw.infrastructure.VehicleInformation',V2='de.bmw.infotainment.vehicle.Vehicle2',K='de.bmw.infotainment.KombiIF';
-async function fixture(){
+async function fixture(notify=true){
  let now=1700000000000;const watches={},subs={};
- const v=live({signals:{watch:async(i,inst,handlers)=>{watches[i]=handlers;return subs[i]={available:true};}}},()=>now);
+ const v=live({signals:{watch:async(i,inst,handlers,log,opts)=>{watches[i]=handlers;const sub=subs[i]={available:true,opts};if(notify)opts.onAvailability(true);return sub;}}},()=>now);
  await v.ready;
  return {v,subs,now:()=>now,advance:n=>now+=n,
    stage:x=>watches[VI].statusGearboxDrive({statusActualStageDrive:x}),
@@ -34,7 +34,7 @@ async function fixture(){
  f.selection('P');s.review();f.odo(12346);f.odo(12345);assert.equal(s.reveal().status,'ready');
  s.review();f.speed(65535);assert.equal(s.state().status,'blocked');
  f.speed(0);s.review();f.subs[VI].available=false;assert.equal(s.reveal().status,'blocked');
- f.subs[VI].available=true;assert.equal(s.state().status,'blocked'); // no cached P after observed disconnect
+ f.subs[VI].available=true;f.subs[VI].opts.onAvailability(true);assert.equal(s.state().status,'blocked'); // no cached P after observed disconnect
  f.selection(3);assert.equal(s.state().status,'ready'); // alternate source only works without contradiction
  s.review();f.advance(8100);assert.equal(s.reveal().status,'blocked');
  f.speed(0);s.review();f.advance(13000);f.speed(0);assert.equal(s.reveal().status,'blocked'); // P aged out
@@ -43,6 +43,16 @@ async function fixture(){
  f=await fixture();f.selection(3);f.speed(0);f.odo(12345);s=createSession(f.v,f.now);
  s.review();f.advance(9000);f.speed(0);assert.equal(s.reveal().status,'ready'); // missed movement freshness window even if new 0
  s.review();f.speed(0);f.odo(16777215);assert.equal(s.state().status,'blocked');
+ // A short disconnect between frames invalidates the whole review and cached samples.
+ for(const iface of [V2,VI,K]){
+   f=await fixture();f.speed(0);f.stage('P');f.odo(12345);s=createSession(f.v,f.now);assert.equal(s.review().status,'review');
+   f.subs[iface].available=false;f.subs[iface].opts.onAvailability(false);
+   f.subs[iface].available=true;f.subs[iface].opts.onAvailability(true);
+   assert.equal(s.reveal().status,'blocked');
+   f.speed(0);f.stage('P');f.odo(12345);assert.equal(s.reveal().status,'ready'); // new review mandatory
+ }
+ f=await fixture(false);f.speed(0);f.stage('P');f.odo(12345);
+ assert.equal(createSession(f.v,f.now).state().status,'blocked'); // older binding with no availability notification
  // Real screen wiring through a fake HMI; QR encoder gets exact payload only after separate review.
  f=await fixture();f.speed(0);f.stage(1);f.odo(12345);
  let draw,vis,focus,panic,texts=[],qrCalls=0,encoded=null;

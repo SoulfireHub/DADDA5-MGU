@@ -27,7 +27,7 @@ function frame(name,partial,showQR){
   const png=cv.png(9);assert.equal(png.slice(1,4).toString(),'PNG');
   fs.writeFileSync(path.join(out,name+'.png'),png);
 }
-fs.mkdirSync(out,{recursive:true});
+if(!fs.existsSync(out))fs.mkdirSync(out);
 frame('faults-preview-partial',true,false);
 frame('faults-preview-review',false,false);
 frame('faults-preview-qr',false,true);

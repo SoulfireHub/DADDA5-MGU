@@ -8,8 +8,9 @@ function header(cv,t){cv.text('DADDA 5 FAULTS',48,55,30,t.text);}
 function drawLocked(cv,t){
   header(cv,t);
   cv.text('LIVE SCAN NOT ENABLED',800,205,44,t.warn,{align:'center'});
-  cv.text('Awaiting verified read-only diagnostic access.',800,268,29,t.text,{align:'center'});
-  cv.text('No vehicle faults have been read or cleared.',800,323,26,t.dim,{align:'center'});
+  cv.text('Read-only fault transport: not authorized by runtime',800,260,28,t.text,{align:'center'});
+  cv.text('Module identity and response correlation: not verified',800,310,27,t.dim,{align:'center'});
+  cv.text('No vehicle faults have been read or cleared.',800,365,26,t.dim,{align:'center'});
   return cv;
 }
 function drawFixture(cv,t,result,batch,encode){

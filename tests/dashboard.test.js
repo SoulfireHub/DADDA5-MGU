@@ -8,7 +8,7 @@ const VI='de.bmw.infrastructure.VehicleInformation';
 const ENV='de.bmw.infrastructure.EnvironmentalInformation';
 function fixture(){
   let now=1700000000000;const watches={},subs={};
-  const ctx={signals:{watch:async(i,inst,h,log,opts)=>{assert.equal(inst,'1');watches[i]=h;return subs[i]={available:true,opts};}}};
+  const ctx={signals:{watch:async(i,inst,h,log,opts)=>{assert.equal(inst,'1');watches[i]=h;const sub=subs[i]={available:true,opts};opts.onAvailability(true);return sub;}}};
   const vehicle=live(ctx,()=>now);
   return {vehicle,watches,subs,emit:(i,f,v)=>watches[i][f](v),advance:ms=>now+=ms,now:()=>now};
 }
@@ -53,7 +53,7 @@ async function labels(vehicle,settings={}){
   assert.equal(batch.mode,'vehicle');assert(!('faults' in batch));
   assert.notEqual(batch.batchId,prepareOdometerBatch(f.vehicle,f.now()).batchId);
   f.subs[K].available=false;assert.equal(prepareOdometerBatch(f.vehicle,f.now()),null);
-  f.subs[K].available=true;
+  f.subs[K].available=true;f.subs[K].opts.onAvailability(true);
   assert.equal(prepareOdometerBatch(f.vehicle,f.now()),null); // no cached mileage after disconnect
   send(K,'statusRangeTankStatus',{mileageKilometre:96500});
   assert(prepareOdometerBatch(f.vehicle,f.now()));
@@ -67,6 +67,6 @@ async function labels(vehicle,settings={}){
   send(V,'statusNewCurrentUnitsStatusExt',{unitOfMeasurementAirPressure:'toString'});
   send(TP,'statusTyrePressure',{actualValuePressureTyreFLH:25});assert.equal(f.vehicle.get('pFLH'),null);
   // Getter polling only where upstream documents a getter.
-  assert.equal(f.subs[ENV].opts,undefined);assert.equal(f.subs[VI].opts,undefined);assert.equal(f.subs[TP].opts.pollMs,10000);
+  assert.equal(f.subs[ENV].opts.pollMs,undefined);assert.equal(f.subs[VI].opts.pollMs,undefined);assert.equal(f.subs[TP].opts.pollMs,10000);
   console.log('Live telemetry, rendering, expiry, pressure units and local Garage batch tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

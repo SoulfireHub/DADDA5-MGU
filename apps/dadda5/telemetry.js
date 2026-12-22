@@ -12,7 +12,7 @@ const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
 const field=(v,key)=>v&&typeof v==='object'&&Object.prototype.hasOwnProperty.call(v,key)?v[key]:undefined;
 function live(ctx,clock){
   clock=clock||Date.now;
-  const values=Object.create(null),subs=Object.create(null);
+  const values=Object.create(null),subs=Object.create(null),connections=Object.create(null);
   let unit=null,unitAt=null,parkEpoch=0,wasParked=false;
   function duration(t){return clock()-t;}
   function ageOK(t,limit){const a=duration(t);return a>=0&&a<=limit;}
@@ -22,12 +22,34 @@ function live(ctx,clock){
     if(!Number.isFinite(v)){delete values[key];return;}
     values[key]={v,t:clock(),iface};
   }
+  function invalidate(iface){
+    Object.keys(values).forEach(k=>{if(values[k].iface===iface)delete values[k];});
+    if(iface===V){unit=null;unitAt=null;clearPressures();}
+  }
+  // Availability observer is supplied by the reviewed candidate watch patch.
+  // No notification support => no QR. A cached provider boolean cannot prove
+  // a brief disconnect/reconnect did not happen between display frames.
+  function availability(iface,on){
+    const next=on===true;
+    if(connections[iface]!==next){
+      connections[iface]=next;invalidate(iface);
+      if(iface===V2||iface===VI||iface===K)parkEpoch++;
+    }
+  }
+  function garageConnected(){
+    let ok=true;
+    for(const i of [V2,VI,K]){
+      if(!providerOK(i)){if(connections[i]===true)availability(i,false);ok=false;}
+      if(connections[i]!==true)ok=false;
+    }
+    return ok;
+  }
   function providerOK(iface){const s=subs[iface];return !!s&&!s.error&&s.available===true;}
   function snapshot(key){
     const e=values[key];
     if(!e)return null;
     if(!providerOK(e.iface)){
-      if(subs[e.iface])Object.keys(values).forEach(k=>{if(values[k].iface===e.iface)delete values[k];});
+      if(subs[e.iface]){invalidate(e.iface);if(connections[e.iface]===true)availability(e.iface,false);}
       return null;
     }
     if(!ageOK(e.t,ttl[key]||30000))return null;
@@ -45,7 +67,7 @@ function live(ctx,clock){
   function parking(){
     const speed=snapshot('speed'),a=snapshot('parkStage'),b=snapshot('parkSelection');
     const known=[a,b].filter(Boolean);
-    const parked=!!speed&&speed.value===0&&known.length>0&&known.every(x=>x.value===1);
+    const parked=garageConnected()&&!!speed&&speed.value===0&&known.length>0&&known.every(x=>x.value===1);
     if(wasParked&&!parked)parkEpoch++;
     wasParked=parked;
     return {parked,epoch:parkEpoch};
@@ -94,7 +116,7 @@ function live(ctx,clock){
     [ENV,0,{ExteriorTemperature:v=>put(ENV,'outside',field(v,'temperatureExterior'),254)}]
   ];
   const ready=Promise.all(watches.map(([iface,pollMs,handlers])=>
-    Promise.resolve().then(()=>ctx.signals.watch(iface,'1',handlers,ctx.log,pollMs?{pollMs}:undefined))
+    Promise.resolve().then(()=>ctx.signals.watch(iface,'1',handlers,ctx.log,Object.assign({onAvailability:on=>availability(iface,on)},pollMs?{pollMs}:{})))
       .then(s=>{subs[iface]=s;}).catch(()=>{subs[iface]={error:true};})));
   return {ready,get,snapshot,parking};
 }

@@ -35,5 +35,8 @@ with tempfile.TemporaryDirectory(prefix="d5-nonfunctional-") as scratch:
         assert {"MAIN","GARAGE","FAULTS","SETTINGS"}.issubset(json.loads(read("javascript/kit/app-spec.json"))["stateIds"])
         assert all(read("javascript/"+f) for f in ("fault-decode.js","fault-collection.js","fault-screen.js"))
         assert not any("tasu" in i.lower() or "diagnostic" in i.lower() for i in spec["signals"])
+        assert not any("tasu" in i.lower() or "diagnostic" in i.lower() for i in proxies)
+        assert not any("sendTasuRequest" in str(i) for i in proxies.values())
+        assert not any(x.startswith("package/javascript/qualification") for x in archive.getnames())
         assert read("javascript/NOTICE")
 print("Structural archive, manifest, ID7 XML, icon and embedded app modules passed; test stub archives deleted.")

@@ -24,7 +24,7 @@ async function render(name,scenario){
   const watches={}, t=theme('m_tricolour');
   const ctx={
     theme:()=>t,canvas:(w,h)=>new Canvas(w,h),loop:(state,__,fn)=>{draws[state]=fn;return{kick(){}};},
-    settings:{get:()=>true},signals:{watch:async(i,inst,h)=>{watches[i]=h;return{available:true};}},
+    settings:{get:()=>true},signals:{watch:async(i,inst,h,log,opts)=>{watches[i]=h;opts.onAvailability(true);return{available:true};}},
     ui:{image:(target,cv)=>{assert(['MAIN_GFX','GARAGE_GFX','FAULTS_GFX'].includes(target));frame=cv;},
       onClick:(id,fn)=>{handlers[id]=fn;},onVisible:fn=>{visible=fn;},open:name=>visible(name,true),enabled(){}}
   };
@@ -66,7 +66,7 @@ async function render(name,scenario){
   fs.writeFileSync(path.join(out,name+'.png'),png);
 }
 (async()=>{
-  fs.mkdirSync(out,{recursive:true});
+  if(!fs.existsSync(out))fs.mkdirSync(out);
   await render('full-dashboard','full');await render('partial-sensors','partial');await render('no-vehicle-data','empty');
   await render('garage-blocked','garage-blocked');await render('garage-review','garage-review');await render('garage-preview-qr','garage-qr');
   await render('faults-locked','faults-locked');
