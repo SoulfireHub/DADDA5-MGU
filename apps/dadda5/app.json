@@ -2,7 +2,7 @@
   "id": "dadda5",
   "title": "DADDA 5",
   "description": "Read-only live vehicle dashboard",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "vendor": "custom",
   "loggingId": "D5A1",
   "iconGlyph": "rpm",
@@ -18,6 +18,16 @@
     "de.bmw.infotainment.KombiIF": {
       "_optional": "Odometer unavailable",
       "statusRangeTankStatus": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "Pressure units unavailable",
+      "statusNewCurrentUnitsStatusExt": "rs"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "_optional": "Tyre monitoring unavailable",
+      "statusTyrePressure": "rs",
+      "statusTargetTyrePressure": "rs",
+      "statusTyreTemperature": "rs"
     }
   },
   "screens": [
@@ -67,6 +77,12 @@
     {
       "key": "showRpm",
       "label": "Engine RPM",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showTyres",
+      "label": "Tire monitoring",
       "type": "bool",
       "default": true
     }
