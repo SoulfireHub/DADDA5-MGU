@@ -1,0 +1,51 @@
+{
+  "id": "dadda5",
+  "title": "DADDA 5",
+  "description": "Read-only live vehicle dashboard",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "D5A1",
+  "iconGlyph": "rpm",
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "DADDA 5",
+      "buttons": [
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "showOil",
+      "label": "Oil temperature",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showCoolant",
+      "label": "Coolant temperature",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showSpeed",
+      "label": "Speed",
+      "type": "bool",
+      "default": true
+    }
+  ]
+}
