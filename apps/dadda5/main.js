@@ -15,7 +15,9 @@ mgu.run({async start(ctx) {
     'de.bmw.infotainment.vehicle.Vehicle': {statusNewCurrentUnitsStatusExt:v=>{const u=v&&v.unitOfMeasurementAirPressure;pressureUnit=({1:'BAR',2:'KPA',3:'PSI',BAR:'BAR',KPA:'KPA',PSI:'PSI'})[u]||null;}},
     'de.bmw.infotainment.vehicle.TPMS': {statusTyrePressure:v=>tyre('p',v,'actualValuePressureTyre'),statusTargetTyrePressure:v=>tyre('target',v,'targetPressureTyre'),statusTyreTemperature:v=>tyre('temp',v,'actualValueTemperatureTyre')},
     'de.bmw.infotainment.vehicle.CDS': {statusBattery2:v=>sample('battery',v && v.conditionBatteryChargingCondition,100)},
-    'de.bmw.infotainment.KombiIF': {statusRangeTankStatus:v=>sample('odo',v && v.mileageKilometre,16777214)}
+    'de.bmw.infotainment.drivingexcitement.FES': {statusActualValueTorque2:v=>sample('torque',v&&v.actualValueTorqueCrankshaft,4094)},
+    'de.bmw.infrastructure.EnvironmentalInformation': {ExteriorTemperature:v=>sample('outside',v&&v.temperatureExterior,254)},
+    'de.bmw.infotainment.KombiIF': {statusRangeTankStatus:v=>{sample('odo',v&&v.mileageKilometre,16777214);sample('fuel',v&&v.fluidLevelFuelTank,254);sample('range',v&&v.range,4094);}}
   });
   const history = {};
   let last = 0;
@@ -44,8 +46,10 @@ mgu.run({async start(ctx) {
       cv.text(a[1],x+20,y+40,28,t.dim);
       cv.text(Math.round(a[2])+' '+a[3],x+20,y+110,36,t.text);
       const h=history[a[0]]||[],lo=Math.min(...h),hi=Math.max(...h);
-      for(let j=1;j<h.length;j++)cv.line(x+20+(j-1)*4,y+145-(h[j-1]-lo)/Math.max(hi-lo,1)*25,x+20+j*4,y+240-(h[j]-lo)/Math.max(hi-lo,1)*80,'#41b9ef',2);
+      for(let j=1;j<h.length;j++)cv.line(x+20+(j-1)*4,y+145-(h[j-1]-lo)/Math.max(hi-lo,1)*25,x+20+j*4,y+145-(h[j]-lo)/Math.max(hi-lo,1)*25,'#41b9ef',2);
     });
+    const engine=[['torque','Torque',v=>(v*0.5-1023.5)*0.737562,'lb-ft','showTorque'],['fuel','Fuel',v=>v/3.785411784,'gal','showFuel'],['range','Range',v=>v/1.609344,'mi','showRange'],['outside','Outside',v=>(v*0.5-40)*1.8+32,'F','showOutside']];
+    engine.filter(a=>recent(a[0])!==null&&ctx.settings.get(a[4])).forEach((a,i)=>cv.text(a[1]+' '+Math.round(a[2](recent(a[0]))*10)/10+' '+a[3],40+i*390,380,22,t.text));
     if(ctx.settings.get('showTyres')) corners.forEach((c,i)=>{
       const p=psi(recent('p'+c)),target=psi(recent('target'+c)),f=temp(recent('temp'+c));
       const parts=[];if(p!==null)parts.push(p.toFixed(1)+' psi');if(target!==null)parts.push('Target '+target.toFixed(1));if(f!==null)parts.push(Math.round(f)+' F');
