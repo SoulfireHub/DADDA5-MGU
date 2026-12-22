@@ -2,17 +2,22 @@
   "id": "dadda5",
   "title": "DADDA 5",
   "description": "Read-only live vehicle dashboard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "vendor": "custom",
   "loggingId": "D5A1",
   "iconGlyph": "rpm",
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
-      "statusEngineTemperature": "rs"
+      "statusEngineTemperature": "rs",
+      "statusBattery2": "rs"
     },
     "de.bmw.infotainment.vehicle.Vehicle2": {
       "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "Odometer unavailable",
+      "statusRangeTankStatus": "rs"
     }
   },
   "screens": [
@@ -44,6 +49,24 @@
     {
       "key": "showSpeed",
       "label": "Speed",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showOdo",
+      "label": "Odometer",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showBattery",
+      "label": "Battery charge",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showRpm",
+      "label": "Engine RPM",
       "type": "bool",
       "default": true
     }
