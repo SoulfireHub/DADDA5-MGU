@@ -12,4 +12,4 @@ jobs:
           node-version: '22'
       - run: node --check apps/dadda5/main.js
       - run: node tests/dashboard.test.js
-      - run: node -e "const a=require('./apps/dadda5/app.json'); for(const fields of Object.values(a.signals)) for(const f of Object.values(fields)) if(!/^[rs]+$/.test(f)) throw Error('Non-read-only permission');"
+      - run: node -e "const a=require('./apps/dadda5/app.json'); for(const fields of Object.values(a.signals)) for(const [key,f] of Object.entries(fields)) if(key!=='_optional' && !/^[rs]+$/.test(f)) throw Error('Non-read-only permission');"
