@@ -1,0 +1,28 @@
+name: Offline MGU preview
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cauliflowermossgrape/idrive7-apps
+          ref: c54e9009ea4962d6dc0abc8b695da93594d66a8a
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/dashboard.test.js
+      - run: |
+          cp -R apps/dadda5 upstream/apps/
+          cd upstream
+          python3 kit/tools/build.py dadda5 --preview-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dadda5-offline-preview-NOT-INSTALLABLE
+          path: upstream/dist/dadda5/
+          if-no-files-found: error
