@@ -16,13 +16,39 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/dashboard.test.js
-      - run: |
-          cp -R apps/dadda5 upstream/apps/
-          cd upstream
+      - run: node tests/dashboard.test.js && node tests/obd.test.js
+      - name: Prepare SDK-free ID7 source candidate
+        run: |
+          mkdir -p candidate/apps candidate/kit
+          cp -R apps/dadda5 candidate/apps/
+          cp -R upstream/kit/{runtime,platform,localization} candidate/kit/
+          mkdir -p candidate/kit/tools
+          cp upstream/kit/tools/{build.py,pack_data.py,localize.py,locale-revisions.json,make_icon.js} candidate/kit/tools/
+          cp -R upstream/kit/tools/oapgen candidate/kit/tools/
+          cp upstream/LICENSE candidate/LICENSE
+          { printf 'License notice for the bundled upstream kit (not the DADDA 5 application source):\n\n'; cat upstream/LICENSE; } > candidate/apps/dadda5/NOTICE
+          cp packaging/mgu-repo.json candidate/mgu-repo.json
+          cp packaging/README.md candidate/README.md
+          test ! -d candidate/oap-sdk
+          node candidate/kit/tools/make_icon.js rpm candidate/apps/dadda5/icon.png
+          test -s candidate/apps/dadda5/icon.png
+      - name: Stage preview using the exact candidate tree
+        run: |
+          cd candidate
           python3 kit/tools/build.py dadda5 --preview-only
+          test -f dist/dadda5/source/javascript/telemetry.js
+          test -f dist/dadda5/source/javascript/garage-batch.js
+          test -f dist/dadda5/source/javascript/NOTICE
+          test ! -f dist/dadda5/source/node_modules/oap-sdk/index.js
       - uses: actions/upload-artifact@v4
         with:
           name: dadda5-offline-preview-NOT-INSTALLABLE
-          path: upstream/dist/dadda5/
+          path: candidate/dist/dadda5/
+          if-no-files-found: error
+      - name: Remove generated preview from source candidate
+        run: rm -rf candidate/dist candidate/kit/tools/__pycache__
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dadda5-source-candidate-NOT-INSTALLABLE
+          path: candidate/
           if-no-files-found: error

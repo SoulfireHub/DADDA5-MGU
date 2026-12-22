@@ -2,7 +2,7 @@
   "id": "dadda5",
   "title": "DADDA 5",
   "description": "Read-only live vehicle dashboard",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "vendor": "custom",
   "loggingId": "D5A1",
   "iconGlyph": "rpm",
@@ -35,7 +35,7 @@
     },
     "de.bmw.infrastructure.EnvironmentalInformation": {
       "_optional": "Outside temperature unavailable",
-      "ExteriorTemperature": "rs"
+      "ExteriorTemperature": "s"
     }
   },
   "screens": [
