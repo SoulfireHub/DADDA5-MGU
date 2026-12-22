@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/dashboard.test.js && node tests/obd.test.js && node tests/garage.test.js
+      - run: node tests/dashboard.test.js && node tests/obd.test.js && node tests/garage.test.js && node tests/faults.test.js
       - name: Prepare SDK-free ID7 source candidate
         run: |
           mkdir -p candidate/apps candidate/kit
@@ -40,10 +40,15 @@ jobs:
           test -f dist/dadda5/source/javascript/telemetry.js
           test -f dist/dadda5/source/javascript/garage-batch.js
           test -f dist/dadda5/source/javascript/garage-screen.js
+          test -f dist/dadda5/source/javascript/fault-decode.js
+          test -f dist/dadda5/source/javascript/fault-collection.js
+          test -f dist/dadda5/source/javascript/fault-screen.js
           test -f dist/dadda5/source/javascript/NOTICE
           test ! -f dist/dadda5/source/node_modules/oap-sdk/index.js
       - name: Render actual dashboard drawing code with mock inputs
-        run: node tests/render-preview.js candidate/dist/dadda5 rendered-preview
+        run: |
+          node tests/render-preview.js candidate/dist/dadda5 rendered-preview
+          node tests/render-fault-preview.js candidate/dist/dadda5 rendered-preview
       - uses: actions/upload-artifact@v4
         with:
           name: dadda5-rendered-simulated-frames

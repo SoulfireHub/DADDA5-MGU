@@ -4,9 +4,11 @@ const G = require('./kit/gauges');
 const {live} = require('./telemetry');
 const {wireGarage}=require('./garage-screen');
 const {encode}=require('./kit/qr');
+const {wireFaultScreen}=require('./fault-screen');
 mgu.run({async start(ctx) {
   const vehicle = live(ctx);
   wireGarage(ctx,vehicle,encode);
+  wireFaultScreen(ctx);
   const corners=['FLH','FRH','RLH','RRH'];
   const recent=key=>vehicle.get(key);
   const history = {};

@@ -8,6 +8,7 @@ const {theme}=require(path.join(stage,'kit/themes'));
 const gauges=require(path.join(stage,'kit/gauges'));
 const telemetry=require(path.join(stage,'telemetry'));
 const garageScreen=require(path.join(stage,'garage-screen'));
+const faultScreen=require(path.join(stage,'fault-screen'));
 const qr=require(path.join(stage,'kit/qr'));
 const previewQR={encode:(bytes,opts)=>{
   const test=JSON.parse(bytes.toString());assert.equal(test.mode,'vehicle');
@@ -24,10 +25,10 @@ async function render(name,scenario){
   const ctx={
     theme:()=>t,canvas:(w,h)=>new Canvas(w,h),loop:(state,__,fn)=>{draws[state]=fn;return{kick(){}};},
     settings:{get:()=>true},signals:{watch:async(i,inst,h)=>{watches[i]=h;return{available:true};}},
-    ui:{image:(target,cv)=>{assert(['MAIN_GFX','GARAGE_GFX'].includes(target));frame=cv;},
+    ui:{image:(target,cv)=>{assert(['MAIN_GFX','GARAGE_GFX','FAULTS_GFX'].includes(target));frame=cv;},
       onClick:(id,fn)=>{handlers[id]=fn;},onVisible:fn=>{visible=fn;},open:name=>visible(name,true),enabled(){}}
   };
-  vm.runInNewContext(src,{require:p=>p.endsWith('/mgu')?{run:a=>app=a}:p.endsWith('/gauges')?gauges:p.endsWith('/telemetry')?telemetry:p.endsWith('/garage-screen')?garageScreen:p.endsWith('/qr')?previewQR:require(p),Date,Math,Number,Object,String});
+  vm.runInNewContext(src,{require:p=>p.endsWith('/mgu')?{run:a=>app=a}:p.endsWith('/gauges')?gauges:p.endsWith('/telemetry')?telemetry:p.endsWith('/garage-screen')?garageScreen:p.endsWith('/fault-screen')?faultScreen:p.endsWith('/qr')?previewQR:require(p),Date,Math,Number,Object,String});
   await app.start(ctx);
   await new Promise(r=>setImmediate(r));
   const sample=(i,f,v)=>{assert(watches[i]&&watches[i][f]);watches[i][f](v);};
@@ -57,7 +58,7 @@ async function render(name,scenario){
     if(scenario!=='garage-blocked')handlers.BTN_GARAGE_REVIEW();
     if(scenario==='garage-qr')handlers.BTN_GARAGE_QR();
     draws.GARAGE();
-  }else draws.MAIN();
+  }else if(scenario==='faults-locked'){handlers.BTN_FAULTS();draws.FAULTS();}else draws.MAIN();
   assert(frame&&frame.w===1600&&frame.h===520);
   frame.fillRect(0,478,1600,42,'#18212b');
   frame.text('SIMULATED TEST FRAME - NOT VEHICLE DATA',800,505,20,'#f2c879',{align:'center'});
@@ -68,5 +69,6 @@ async function render(name,scenario){
   fs.mkdirSync(out,{recursive:true});
   await render('full-dashboard','full');await render('partial-sensors','partial');await render('no-vehicle-data','empty');
   await render('garage-blocked','garage-blocked');await render('garage-review','garage-review');await render('garage-preview-qr','garage-qr');
-  console.log('Rendered six 1600 x 520 offline test PNGs; QR fixture mode is preview');
+  await render('faults-locked','faults-locked');
+  console.log('Rendered seven 1600 x 520 offline test PNGs; QR fixture mode is preview');
 })().catch(e=>{console.error(e);process.exitCode=1;});

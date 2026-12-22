@@ -15,7 +15,7 @@ function fixture(){
 async function labels(vehicle,settings={}){
   let app,draw,out=[];
   const canvas=new Proxy({}, {get:(_,k)=>k==='text'?(s)=>{out.push(s);return canvas;}:()=>canvas});
-  vm.runInNewContext(src,{require:p=>p.endsWith('/mgu')?{run:a=>app=a}:p.endsWith('/telemetry')?{live:()=>vehicle}:p.endsWith('/garage-screen')?{wireGarage(){}}:p.endsWith('/qr')?{encode(){}}:{frame(){}},Date,Number,Math,Object,String});
+  vm.runInNewContext(src,{require:p=>p.endsWith('/mgu')?{run:a=>app=a}:p.endsWith('/telemetry')?{live:()=>vehicle}:p.endsWith('/garage-screen')?{wireGarage(){}}:p.endsWith('/fault-screen')?{wireFaultScreen(){}}:p.endsWith('/qr')?{encode(){}}:{frame(){}},Date,Number,Math,Object,String});
   await app.start({theme:()=>({}),canvas:()=>canvas,loop:(_,__,fn)=>draw=fn,settings:{get:k=>settings[k]!==false},ui:{image(){}}});
   draw();return out;
 }

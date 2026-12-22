@@ -1,4 +1,4 @@
-# DADDA 5 release preparation (v0.6.0)
+# DADDA 5 release preparation (v0.7.0)
 
 **Not a vehicle installation approval.** The current main branch contains app source and tests; it is not a complete MGU Store repository. The `dadda5-source-candidate-NOT-INSTALLABLE` workflow artifact is a prepared repository tree, not an installable package or a public Store listing.
 
@@ -20,7 +20,17 @@ The Garage button opens a local export screen. A current exact zero-speed sample
 3. When stationary, use a QR reader that can copy plain text. Paste the decoded JSON into the signed-in ChatGPT conversation and explicitly authorize importing that **real** vehicle batch into DADDA 5 Garage. Check the Garage receipt and retain the same batch ID for a retry. iPhone scanner behavior and the real import have not been tested.
 4. Cancel before leaving the screen. A reported movement, non-P/ambiguous selector, changed or invalid odometer, expired data, observed disconnect, focus/visibility loss, or Stop all revokes the staged batch. The next display update removes the QR; actual HMI latency and availability notification behavior need real-unit testing. The code is not cryptographically signed and cannot authenticate readings by itself; the owner must only approve a known genuine reading.
 
-Test QR images are deliberately encoded with mode "preview" (the real importer requires "vehicle") and visibly marked as simulated. No test data is uploaded. No absent faults are inferred to be cleared, and no fault data is included until a read-only source is validated.
+Test QR images are deliberately encoded with mode "preview" (the real importer requires "vehicle") and visibly marked as simulated. No test data is uploaded. No absent faults are inferred to be cleared. The real odometer handoff does not include faults.
+
+## Offline fault collection (v0.7.0)
+
+The Faults page intentionally shows **LIVE SCAN NOT ENABLED**. No native diagnostic requests, including fault-memory reads, are issued. The [pinned read-only runtime](https://github.com/cauliflowermossgrape/idrive7-apps/blob/c54e9009ea4962d6dc0abc8b695da93594d66a8a/kit/runtime/readonly-diag.js) does not allow UDS fault-memory service 0x19. The app does not bypass that restriction or request additional diagnostic permissions.
+
+The separate offline collector accepts only complete, reassembled UDS ReportDTCByStatusMask response fixtures, with explicit TEST module identities. It checks the response and supported status mask, DTC record length and byte values, duplicate codes within a module, reply identity and scan age. It counts answered, invalid, and missing fixture modules individually and preserves the same fault code reported by different modules. A negative, pending-response, duplicate or incomplete module reply cannot be used as evidence of full coverage.
+
+The conservative Garage status mapping is based on [UDS DTC status bits](https://uds.readthedocs.io/en/latest/pages/knowledge_base/dtc.html): Active means the supported last-test-failed bit is set, not proof of a fault happening at this instant; Stored means confirmed memory and a supported last-test-failed bit explicitly unset. Pending-only or unknown status remains unclassified, not Stored or Cleared. An empty or missing response never proves a fault was cleared. Raw three-byte DTCs are displayed as six hexadecimal digits; BMW-specific descriptions and module identity mapping are not verified.
+
+The offline test renderer shows partial coverage, full fixture review and a separate simulated QR. Only fully answered, fresh, positive fixture results with at least one eligible record and all records visible (maximum five) can prepare the bounded QR. Pending/unclassified rows are omitted and the QR shows the eligible/omitted counts. The payload always includes mode "preview" and TEST modules, so it is not eligible for the vehicle importer. No actual Garage import, live fault scan, automatic sync or fault clearing has been performed.
 
 ## Remaining gates
 
@@ -28,6 +38,6 @@ Test QR images are deliberately encoded with mode "preview" (the real importer r
 2. Verify the unit's catalog getter/notifier mappings and stable signal availability, including stationary values and both missing and returning providers.
 3. In a controlled parked environment verify the candidate's SDK build, UI layout, app lifecycle, and removal without firmware changes. No vehicle deployment is authorized by this document.
 4. Verify explicit review/export and Garage receipt with real user-authorized odometer data.
-5. Read-only fault scan design, actual ECU support, and authenticated transport remain separate work.
+5. Verify real ECU identities/topology and exact diagnostic response envelopes using documented, authorized read-only access; do not assume functional broadcasts or arbitrary addresses are safe. Before enabling even the read-only scan, establish a narrowly restricted transport, parked/ignition/sleep and session checks, rate/timeout limits, positive-response identity validation, and on-unit cancellation and lifecycle tests. Live fault collection and explicit owner-approved Garage fault import remain unimplemented.
 
 No estimated readings, personal data, authentication tokens or car-specific logs belong in GitHub or build artifacts.

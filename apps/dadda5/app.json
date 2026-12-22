@@ -1,8 +1,8 @@
 {
   "id": "dadda5",
   "title": "DADDA 5",
-  "description": "Read-only telemetry and parked-only Garage handoff",
-  "version": "0.6.0",
+  "description": "Read-only dashboard, parked Garage handoff, offline fault decoder",
+  "version": "0.7.0",
   "vendor": "custom",
   "loggingId": "D5A1",
   "iconGlyph": "rpm",
@@ -56,6 +56,10 @@
         [
           "BTN_GARAGE",
           "Garage"
+        ],
+        [
+          "BTN_FAULTS",
+          "Faults"
         ]
       ]
     },
@@ -75,6 +79,17 @@
         [
           "BTN_GARAGE_CLEAR",
           "Cancel"
+        ]
+      ]
+    },
+    {
+      "name": "FAULTS",
+      "kind": "canvas",
+      "title": "DADDA 5 Faults",
+      "buttons": [
+        [
+          "BTN_FAULTS_BACK",
+          "Dashboard"
         ]
       ]
     }
