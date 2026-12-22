@@ -4,6 +4,7 @@ const {live}=require('../apps/dadda5/telemetry');
 const {prepareOdometerBatch}=require('../apps/dadda5/garage-batch');
 const src=fs.readFileSync(path.join(__dirname,'../apps/dadda5/main.js'),'utf8');
 const CDS='de.bmw.infotainment.vehicle.CDS',V2='de.bmw.infotainment.vehicle.Vehicle2',V='de.bmw.infotainment.vehicle.Vehicle',TP='de.bmw.infotainment.vehicle.TPMS',K='de.bmw.infotainment.KombiIF';
+const VI='de.bmw.infrastructure.VehicleInformation';
 const ENV='de.bmw.infrastructure.EnvironmentalInformation';
 function fixture(){
   let now=1700000000000;const watches={},subs={};
@@ -14,7 +15,7 @@ function fixture(){
 async function labels(vehicle,settings={}){
   let app,draw,out=[];
   const canvas=new Proxy({}, {get:(_,k)=>k==='text'?(s)=>{out.push(s);return canvas;}:()=>canvas});
-  vm.runInNewContext(src,{require:p=>p.endsWith('/mgu')?{run:a=>app=a}:p.endsWith('/telemetry')?{live:()=>vehicle}:{frame(){}},Date,Number,Math,Object,String});
+  vm.runInNewContext(src,{require:p=>p.endsWith('/mgu')?{run:a=>app=a}:p.endsWith('/telemetry')?{live:()=>vehicle}:p.endsWith('/garage-screen')?{wireGarage(){}}:p.endsWith('/qr')?{encode(){}}:{frame(){}},Date,Number,Math,Object,String});
   await app.start({theme:()=>({}),canvas:()=>canvas,loop:(_,__,fn)=>draw=fn,settings:{get:k=>settings[k]!==false},ui:{image(){}}});
   draw();return out;
 }
@@ -44,6 +45,8 @@ async function labels(vehicle,settings={}){
   assert(!(await labels(f.vehicle,{showTyres:false})).some(x=>x.includes('psi')));
   send(K,'statusRangeTankStatus',{mileageKilometre:96500});
   a=await labels(f.vehicle);assert(a.includes('59962 mi'));
+  assert.equal(prepareOdometerBatch(f.vehicle,f.now()),null); // zero speed alone is not P
+  send(VI,'statusGearboxDrive',{statusActualStageDrive:'P'});
   const batch=prepareOdometerBatch(f.vehicle,f.now());
   assert.deepEqual(batch.odometer,{unit:'km',value:96500});
   assert.equal(batch.observedAt,new Date(f.now()).toISOString());
@@ -64,6 +67,6 @@ async function labels(vehicle,settings={}){
   send(V,'statusNewCurrentUnitsStatusExt',{unitOfMeasurementAirPressure:'toString'});
   send(TP,'statusTyrePressure',{actualValuePressureTyreFLH:25});assert.equal(f.vehicle.get('pFLH'),null);
   // Getter polling only where upstream documents a getter.
-  assert.equal(f.subs[ENV].opts,undefined);assert.equal(f.subs[TP].opts.pollMs,10000);
+  assert.equal(f.subs[ENV].opts,undefined);assert.equal(f.subs[VI].opts,undefined);assert.equal(f.subs[TP].opts.pollMs,10000);
   console.log('Live telemetry, rendering, expiry, pressure units and local Garage batch tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -13,4 +13,5 @@ jobs:
       - run: for file in apps/dadda5/*.js; do node --check "$file"; done
       - run: node tests/dashboard.test.js
       - run: node tests/obd.test.js
+      - run: node tests/garage.test.js
       - run: node -e "const a=require('./apps/dadda5/app.json'); for(const fields of Object.values(a.signals)) for(const [key,f] of Object.entries(fields)) if(key!=='_optional' && !/^[rs]+$/.test(f)) throw Error('Non-read-only permission');"

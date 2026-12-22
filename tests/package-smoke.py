@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory(prefix="d5-nonfunctional-") as scratch:
             assert "methods" not in actual
             assert all("w" not in x for x in actual["attributes"].values())
         assert b"NEVER INSTALL" in read("node_modules/oap-sdk/index.js")
-        assert read("javascript/telemetry.js") and read("javascript/garage-batch.js")
+        assert read("javascript/telemetry.js") and read("javascript/garage-batch.js") and read("javascript/garage-screen.js")
+        assert {"MAIN","GARAGE","SETTINGS"}.issubset(json.loads(read("javascript/kit/app-spec.json"))["stateIds"])
         assert read("javascript/NOTICE")
 print("Structural archive, manifest, ID7 XML, icon and embedded app modules passed; test stub archives deleted.")

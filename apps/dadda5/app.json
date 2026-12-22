@@ -1,8 +1,8 @@
 {
   "id": "dadda5",
   "title": "DADDA 5",
-  "description": "Read-only live vehicle dashboard",
-  "version": "0.5.1",
+  "description": "Read-only telemetry and parked-only Garage handoff",
+  "version": "0.6.0",
   "vendor": "custom",
   "loggingId": "D5A1",
   "iconGlyph": "rpm",
@@ -36,6 +36,11 @@
     "de.bmw.infrastructure.EnvironmentalInformation": {
       "_optional": "Outside temperature unavailable",
       "ExteriorTemperature": "s"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "Garage export requires current selector position",
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
     }
   },
   "screens": [
@@ -47,6 +52,29 @@
         [
           "BTN_SETTINGS",
           "Settings"
+        ],
+        [
+          "BTN_GARAGE",
+          "Garage"
+        ]
+      ]
+    },
+    {
+      "name": "GARAGE",
+      "kind": "canvas",
+      "title": "DADDA 5 Garage",
+      "buttons": [
+        [
+          "BTN_GARAGE_REVIEW",
+          "Review mileage"
+        ],
+        [
+          "BTN_GARAGE_QR",
+          "Show QR"
+        ],
+        [
+          "BTN_GARAGE_CLEAR",
+          "Cancel"
         ]
       ]
     }

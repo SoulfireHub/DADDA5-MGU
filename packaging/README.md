@@ -1,4 +1,4 @@
-# DADDA 5 release preparation (v0.5.1)
+# DADDA 5 release preparation (v0.6.0)
 
 **Not a vehicle installation approval.** The current main branch contains app source and tests; it is not a complete MGU Store repository. The `dadda5-source-candidate-NOT-INSTALLABLE` workflow artifact is a prepared repository tree, not an installable package or a public Store listing.
 
@@ -11,7 +11,16 @@
 
 ## Garage data handoff
 
-The signed-in Garage importer accepts schemaVersion 1, source "DADDA 5 Garage", mode "vehicle", batchId, observedAt and odometer (mi/km). The new local helper prepares an odometer-only batch from a currently available, recently observed signal in original kilometers. It is not automatically called, does not send anything, and must not be used with mock data. The owner must explicitly review and authorize a real batch for import. Hold the same batchId if retrying an approved import. No missing faults are interpreted as cleared; no fault data is included until a read-only source is validated.
+The signed-in Garage importer accepts schemaVersion 1, source "DADDA 5 Garage", mode "vehicle", batchId, observedAt and odometer (mi/km).
+
+The Garage button opens a local export screen. A current exact zero-speed sample (maximum 8 seconds old) and explicit Park selector from at least one supported source (maximum 20 seconds old) are required; any fresh conflicting, invalid or ambiguous selector blocks the flow. Both selector fields are subscribe-only according to the pinned upstream manifest; if a stable parked signal is not refreshed, the page deliberately locks rather than guessing or reading an undocumented getter. Real vehicle state and signal rates are not yet verified.
+
+1. With the vehicle safely parked, open Garage and choose Review mileage. Confirm the original kilometers and rounded miles against the actual car.
+2. Choose Show QR separately. The code contains the reviewed odometer, UTC observation timestamp (at most 30 seconds old at display), and unique batch ID. It is local plain text, not an internet URL, authentication token, or automatically uploaded record.
+3. When stationary, use a QR reader that can copy plain text. Paste the decoded JSON into the signed-in ChatGPT conversation and explicitly authorize importing that **real** vehicle batch into DADDA 5 Garage. Check the Garage receipt and retain the same batch ID for a retry. iPhone scanner behavior and the real import have not been tested.
+4. Cancel before leaving the screen. A reported movement, non-P/ambiguous selector, changed or invalid odometer, expired data, observed disconnect, focus/visibility loss, or Stop all revokes the staged batch. The next display update removes the QR; actual HMI latency and availability notification behavior need real-unit testing. The code is not cryptographically signed and cannot authenticate readings by itself; the owner must only approve a known genuine reading.
+
+Test QR images are deliberately encoded with mode "preview" (the real importer requires "vehicle") and visibly marked as simulated. No test data is uploaded. No absent faults are inferred to be cleared, and no fault data is included until a read-only source is validated.
 
 ## Remaining gates
 
